@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f6"><title>Quản trị GVCN · Góc lớp</title>
+  <link rel="stylesheet" href="/css/styles.css"><link rel="stylesheet" href="/css/k1-updates.css"><link rel="stylesheet" href="/css/chat.css"><link rel="stylesheet" href="/css/overrides.css">
+  <script src="/js/admin.js" defer></script>
+  <script src="/js/chat-admin.js" defer></script>
+  <script src="/js/password-toggle.js" defer></script>
+</head>
+<body class="admin-body">
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <section id="adminLoginView" class="admin-login-wrap hidden">
+    <div class="admin-login">
+      <div class="brand-mark">GL</div><p class="eyebrow">KHÔNG GIAN DÀNH RIÊNG CHO GVCN</p>
+      <h1>Trang quản trị lớp học</h1><p class="muted">Tiếp nhận thông tin, điều phối hỗ trợ và đồng hành cùng học sinh.</p>
+      <form id="adminLoginForm">
+        <label class="admin-form">Tên đăng nhập<input name="username" required autocomplete="username" placeholder="Tài khoản GVCN"></label>
+        <label class="admin-form">Mật khẩu<input type="password" name="password" required autocomplete="current-password" placeholder="Mật khẩu quản trị"></label>
+        <button class="btn btn-primary btn-block" type="submit">Đăng nhập quản trị <span>→</span></button>
+      </form>
+    </div>
+  </section>
+  <main id="adminAppView" class="admin-shell hidden">
+    <header class="admin-header">
+      <div class="brand-mini"><span class="brand-mark small">GL</span><span><b>Góc lớp</b><small>Giao diện Giáo viên chủ nhiệm</small></span></div>
+      <div class="top-actions"><button id="adminLogout" class="btn btn-exit" type="button">Đăng xuất</button></div>
+    </header>
+    <div class="admin-layout">
+      <aside class="admin-sidebar">
+        <button class="admin-nav active" data-admin-tab="overview" type="button">▦ Tổng quan</button>
+        <button class="admin-nav" data-admin-tab="students" type="button">♙ Học sinh <span class="nav-badge hidden" data-new-badge="students"></span></button>
+        <button class="admin-nav" data-admin-tab="chat" type="button">💬 Trò chuyện <span id="chatNavBadge" class="nav-badge hidden"></span></button>
+        <button class="admin-nav" data-admin-tab="study" type="button">👥 Ghép đội <span class="nav-badge hidden" data-new-badge="study"></span></button>
+        <button class="admin-nav" data-admin-tab="support" type="button">♡ Tín hiệu cảm xúc <span class="nav-badge hidden" data-new-badge="support"></span></button>
+        <button class="admin-nav" data-admin-tab="classroom" type="button">⚙ Thông tin lớp</button>
+      </aside>
+      <section class="admin-main">
+        <section id="admin-overview" class="admin-section active">
+          <p class="eyebrow">BỨC TRANH CHUNG CỦA LỚP</p><h2>Tổng quan hôm nay</h2>
+          <div id="adminStats" class="stat-grid"><div class="stat-card"><small>Đang tải...</small><strong>—</strong></div></div>
+          <div class="admin-panel"><h3>Phân bố mức pin cảm xúc · 7 ngày gần nhất</h3><div id="emotionChart" class="empty-state">Đang tải dữ liệu check-in...</div></div>
+        </section>
+        <section id="admin-students" class="admin-section">
+          <p class="eyebrow">K1 · HỒ SƠ ĐỊNH DANH</p><h2>Danh sách học sinh</h2>
+          <div class="admin-panel"><div id="studentsTable" class="empty-state">Đang tải danh sách...</div></div>
+        </section>
+        <section id="admin-chat" class="admin-section">
+          <p class="eyebrow">K1 · TRÒ CHUYỆN RIÊNG</p><h2>Trò chuyện riêng với học sinh</h2>
+          <p class="muted small-info">Học sinh gửi tâm sự, thắc mắc hoặc hẹn gặp trực tiếp. Chấp nhận để mở phòng chat với học sinh. Mỗi học sinh có tối đa 1 phòng đang mở; phòng tự đóng khi 24 giờ không có tin nhắn. Học sinh hoặc GVCN có thể kết thúc bất cứ lúc nào. Sau khi kết thúc, chỉ GVCN xem lại được lịch sử.</p>
+          <div class="chat-admin">
+            <aside class="chat-list-pane">
+              <div class="filter-chips" role="group" aria-label="Lọc trò chuyện">
+                <button class="filter-chip active" type="button" data-chat-filter="pending">Chờ quyết định</button>
+                <button class="filter-chip" type="button" data-chat-filter="open">Đang mở</button>
+                <button class="filter-chip" type="button" data-chat-filter="ended">Đã kết thúc</button>
+                <button class="filter-chip" type="button" data-chat-filter="all">Tất cả</button>
+              </div>
+              <input id="chatSearch" class="toolbar-search" type="search" placeholder="Tìm theo tên, lớp...">
+              <div id="chatRequestList" class="chat-request-list" aria-live="polite"><div class="empty-state">Đang tải...</div></div>
+            </aside>
+            <section class="chat-pane" id="chatPane" aria-live="polite">
+              <div class="chat-pane-empty">💬<br>Chọn một yêu cầu bên trái để xem và trò chuyện.</div>
+            </section>
+          </div>
+        </section>
+        <section id="admin-study" class="admin-section">
+          <p class="eyebrow">K1 · GHÉP ĐỘI HỌC TẬP</p><h2>Kiểm duyệt bài ghép đội</h2>
+          <p class="muted small-info">GVCN chỉ can thiệp khi cần kiểm duyệt: ẩn hoặc đóng bài vi phạm. Danh sách thành viên và số liên hệ không hiển thị ở đây.</p>
+          <div class="admin-panel"><h3>Báo cáo từ học sinh</h3><div id="studyReportsList" class="admin-card-list">Đang tải báo cáo...</div></div>
+          <div class="admin-panel">
+            <h3>Bài ghép đội</h3>
+            <div class="admin-filters">
+              <label>Lớp<select id="studyClassFilter"><option value="">Tất cả lớp</option></select></label>
+              <label>Trạng thái<select id="studyStatusFilter"><option value="">Tất cả</option><option value="open">Đang tìm</option><option value="full">Đã ghép đủ</option><option value="closed">Đã đóng</option><option value="hidden">Đang ẩn</option><option value="reported">Có báo cáo</option></select></label>
+            </div>
+            <div id="studyGroupsTable" class="empty-state">Đang tải bài ghép đội...</div>
+          </div>
+        </section>
+        <section id="admin-support" class="admin-section">
+          <p class="eyebrow">K2 · SẺ CHIA</p><h2>Tín hiệu cảm xúc của lớp</h2>
+          <p class="muted small-info">Check-in pin cảm xúc và câu trả lời gợi mở của học sinh, sắp xếp mới nhất lên đầu. Các trường hợp Quá tải / Báo động đỏ được tô nổi bật để GVCN chủ động hỏi thăm.</p>
+          <div id="emotionSummary" class="emotion-summary"></div>
+          <div class="admin-panel">
+            <div class="panel-toolbar">
+              <div class="filter-chips" role="group" aria-label="Lọc theo mức pin">
+                <button class="filter-chip active" type="button" data-emotion-filter="all">Tất cả</button>
+                <button class="filter-chip warn" type="button" data-emotion-filter="attention">⚑ Cần chú ý</button>
+                <button class="filter-chip" type="button" data-emotion-filter="full">🔋 Đầy pin</button>
+                <button class="filter-chip" type="button" data-emotion-filter="stable">🌤️ Ổn áp</button>
+                <button class="filter-chip" type="button" data-emotion-filter="low">🌥️ Hơi tụt pin</button>
+                <button class="filter-chip" type="button" data-emotion-filter="overloaded">🌧️ Quá tải</button>
+                <button class="filter-chip" type="button" data-emotion-filter="red">🧡 Báo động đỏ</button>
+              </div>
+              <input id="checkinSearch" class="toolbar-search" type="search" placeholder="Tìm theo tên, biệt danh, lớp...">
+            </div>
+            <div id="checkinsList" class="checkin-list" aria-live="polite"><div class="empty-state">Đang tải check-in...</div></div>
+          </div>
+        </section>
+        <section id="admin-classroom" class="admin-section">
+          <p class="eyebrow">K1 · THÔNG TIN LỚP</p><h2>Quản lý thông báo</h2>
+          <div class="admin-panel"><h3>Tạo thông báo mới</h3>
+            <form id="announcementForm" class="admin-form">
+              <label>Tiêu đề<input name="title" required maxlength="180"></label>
+              <label>Nội dung<textarea name="body" rows="3" required></textarea></label>
+              <div class="form-grid"><label>Loại<select name="kind"><option value="notice">Thông báo</option><option value="exam">Mốc tuyển sinh / kỳ thi</option><option value="study">Lịch học / ôn tập</option></select></label><label>Ngày diễn ra (nếu có)<input type="date" name="eventDate"></label></div>
+              <button class="btn btn-primary" type="submit">Đăng thông báo</button>
+            </form>
+            <div class="announcement-admin-head">
+              <div><h3>Thông báo đã đăng</h3><p class="muted small-info">Học sinh nhìn thấy các thông báo này ở K1 · Thông tin lớp mình.</p></div>
+              <span id="announcementCount" class="announcement-count">0 thông báo</span>
+            </div>
+            <div id="announcementsAdmin" class="announcement-admin-list" aria-live="polite"></div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+  <div id="adminConfirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle">
+    <div class="modal-card confirm-card">
+      <div class="modal-icon">🗑</div>
+      <h3 id="adminConfirmTitle">Xóa thông báo?</h3>
+      <p id="adminConfirmMessage" class="muted"></p>
+      <div id="adminConfirmPreview" class="confirm-preview hidden"></div>
+      <div class="modal-actions">
+        <button id="adminConfirmCancel" class="btn btn-ghost" type="button">Hủy</button>
+        <button id="adminConfirmOk" class="btn btn-danger" type="button">Xóa</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

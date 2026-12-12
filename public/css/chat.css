@@ -1,0 +1,90 @@
+/* =====================================================================
+   chat.css — Trò chuyện riêng HS ↔ GVCN (index.html + admin.html)
+   Nạp SAU styles.css và k1-updates.css.
+   ===================================================================== */
+.hidden{display:none!important}
+
+/* ---------- Bubbles & thread (dùng chung) ---------- */
+.chat-row{display:flex;margin:3px 0}
+.chat-row.mine{justify-content:flex-end}
+.chat-row .bubble{max-width:78%;padding:8px 12px 6px;border-radius:18px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px #0000000d}
+.chat-row.theirs .bubble{background:#fff;color:#26332c;border:1px solid #e6ece7;border-bottom-left-radius:6px}
+.chat-row.mine .bubble{background:var(--green,#507e6b);color:#fff;border-bottom-right-radius:6px}
+.chat-row .bubble time{display:block;margin-top:3px;font-size:10px;opacity:.65;text-align:right}
+.chat-day{text-align:center;font-size:10.5px;color:#8a9690;margin:10px 0 6px}
+.chat-empty{text-align:center;color:#7f8c85;font-size:12.5px;line-height:1.6;padding:26px 14px}
+.chat-ended{padding:12px 14px;background:#f4f6f4;color:#5f6e67;font-size:12px;text-align:center;border-top:1px solid #e6ece7}
+.chat-input{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid #e6ece7;background:#fff}
+.chat-input textarea{flex:1;resize:none;border:1px solid #e1e8e3;border-radius:20px;padding:9px 14px;font:inherit;font-size:13.5px;line-height:1.4;max-height:120px;outline:none;background:#f7faf8}
+.chat-input textarea:focus{border-color:#9bb9a7;background:#fff;box-shadow:0 0 0 3px rgba(113,157,131,.14)}
+.chat-input button{flex:0 0 auto;width:40px;height:40px;border:0;border-radius:50%;background:var(--green,#507e6b);color:#fff;font-size:16px;cursor:pointer}
+.chat-input button:disabled{opacity:.5;cursor:not-allowed}
+.chat-avatar{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#e6f3ea;color:#3d6656}
+.chat-title{flex:1;min-width:0}
+.chat-title b{display:block;font-size:14px;color:#26332c}
+.chat-title small{display:block;font-size:11px;color:#7f8c85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-title small a{color:var(--green-dark,#3d6656);font-weight:700}
+.chat-icon-btn{flex:0 0 auto;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#4d5d55;font-size:18px;font-weight:800;cursor:pointer;display:grid;place-items:center}
+.chat-icon-btn:hover{background:#eef3ef}
+.chat-icon-btn:disabled{opacity:.35;cursor:not-allowed}
+.chat-icon-btn:focus-visible,.chat-input button:focus-visible,.kebab-menu button:focus-visible,.chat-req:focus-visible,.chat-fab:focus-visible{outline:3px solid rgba(80,126,107,.35);outline-offset:2px}
+
+/* Kebab menu */
+.kebab{position:relative;flex:0 0 auto}
+.kebab-menu{position:absolute;right:0;top:calc(100% + 4px);min-width:210px;background:#fff;border:1px solid #e3ebe5;border-radius:12px;box-shadow:0 12px 30px #2846371f;padding:6px;z-index:5}
+.kebab-menu button{width:100%;text-align:left;border:0;background:transparent;border-radius:8px;padding:10px 12px;font:inherit;font-size:13px;font-weight:700;color:#2f3c35;cursor:pointer}
+.kebab-menu button:hover{background:#f3f6f4}
+.kebab-menu button.danger{color:#b3261e}
+.kebab-menu button.danger:hover{background:#fdeceb}
+
+/* ---------- Học sinh: trạng thái trong "Những gì em đã gửi" ---------- */
+.private-item .chat-state{font-size:11.5px;color:#7f8c85;line-height:1.5}
+.private-item .chat-state.pending{color:#8a6a1c}
+.private-item .chat-open-btn{justify-self:start;font-size:12px;padding:7px 12px}
+
+/* ---------- Học sinh: khung chat nổi kiểu Messenger ---------- */
+.chat-fab{position:fixed;right:22px;bottom:22px;z-index:60;width:58px;height:58px;border:0;border-radius:50%;background:var(--green,#507e6b);color:#fff;font-size:24px;box-shadow:0 10px 26px #507e6b55;cursor:pointer;animation:chatPop .2s ease}
+.chat-dot{position:absolute;top:4px;right:4px;width:13px;height:13px;border-radius:50%;background:#e5484d;border:2px solid #fff}
+.chat-dock{position:fixed;right:22px;bottom:22px;z-index:61;width:min(370px,calc(100vw - 24px));height:min(540px,calc(100vh - 40px));display:flex;flex-direction:column;background:#f7faf8;border:1px solid #e1e9e3;border-radius:20px;box-shadow:0 20px 50px #1f3a2c33;overflow:hidden;animation:chatPop .18s ease}
+.chat-head{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 12px;background:#fff;border-bottom:1px solid #e6ece7}
+.chat-pin{padding:8px 12px;font-size:11px;line-height:1.5;color:#6d5f96;background:#f3f0fc;border-bottom:1px solid #ebe6f8}
+.chat-body{flex:1;overflow-y:auto;padding:10px 12px;scroll-behavior:smooth}
+@keyframes chatPop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:720px){
+  .chat-fab{bottom:84px;right:14px}
+  .chat-dock{right:0;bottom:0;width:100vw;height:100dvh;max-height:none;border-radius:0}
+}
+
+/* ---------- GVCN: tab Trò chuyện (2 cột) ---------- */
+.chat-admin{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px;margin-top:14px;min-height:560px}
+.chat-list-pane{background:#fff;border:1px solid var(--line,#e6ece7);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0;max-height:calc(100vh - 220px)}
+.chat-list-pane .toolbar-search{min-width:0;width:100%}
+.chat-request-list{overflow-y:auto;display:grid;gap:6px;align-content:start}
+.chat-req{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid transparent;background:#fafcfa;border-radius:12px;padding:10px;cursor:pointer;font:inherit;color:inherit}
+.chat-req:hover{background:#f1f7f3}
+.chat-req.active{background:#e9f4ed;border-color:#b9d6c4}
+.chat-req.priority{border-left:3px solid #e0664f}
+.chat-req-avatar{flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:#e6f3ea;color:#3d6656}
+.chat-req-main{flex:1;min-width:0;display:grid;gap:2px}
+.chat-req-main b{font-size:13px;color:#26332c}
+.chat-req-main small{font-size:10.5px;color:#8a9690}
+.chat-req-preview{font-size:11.5px;color:#5f6e67;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-req-status{display:grid;gap:4px;justify-items:end}
+.chat-unread-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;vertical-align:2px;margin-left:4px}
+.chat-tag-open{background:#e3f2e9;color:#2f6b4c}
+.chat-pane{background:#fff;border:1px solid var(--line,#e6ece7);border-radius:16px;display:flex;flex-direction:column;min-width:0;overflow:hidden;max-height:calc(100vh - 220px);min-height:520px}
+.chat-pane-empty{margin:auto;text-align:center;color:#8a9690;font-size:13px;line-height:2;padding:30px}
+.chat-pane-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #e6ece7}
+.chat-pane-body{flex:1;overflow-y:auto;padding:12px 16px;background:#f7faf8}
+.chat-source{background:#fff;border:1px dashed #cfdcd3;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.chat-source-head{font-size:11.5px;font-weight:800;color:#5f6e67;margin-bottom:4px}
+.chat-source-meta{font-size:12px;color:#4f5d55;margin-bottom:4px}
+.chat-source p{margin:0;font-size:13px;line-height:1.55;color:#3f4d45;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-decide{padding:12px 14px;border-top:1px solid #e6ece7;background:#fffdf7;display:grid;gap:10px}
+.chat-decide p{margin:0;font-size:12.5px;color:#6b5a26}
+.chat-decide-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:960px){
+  .chat-admin{grid-template-columns:1fr}
+  .chat-list-pane{max-height:340px}
+  .chat-pane{max-height:none;min-height:480px}
+}

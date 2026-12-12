@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8f5">
+  <meta name="description" content="Góc lớp — Kết nối, Sẻ chia, Kỷ luật tự giác.">
+  <title>Góc lớp</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/k1-updates.css">
+  <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/css/overrides.css">
+  <script src="/js/student.js" defer></script>
+  <script src="/js/password-toggle.js" defer></script>
+</head>
+<body class="student-body">
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <main id="authView" class="auth-shell hidden">
+    <section class="auth-brand">
+      <div class="brand-mark">GL</div>
+      <p class="eyebrow">MỘT LỚP HỌC · BA ĐIỀU TỬ TẾ</p>
+      <h1>Góc<br><span>lớp</span></h1>
+      <p class="hero-copy">Mỗi ngày đến lớp là một ngày được kết nối, được lắng nghe và được lớn lên theo cách của riêng mình.</p>
+      <div class="four-pillars">
+        <span class="pillar p1">01 · Kết nối</span><span class="pillar p2">02 · Sẻ chia</span>
+        <span class="pillar p3">03 · Kỷ luật tự giác</span>
+      </div>
+      <div class="auth-quote">“Không cần phải hoàn hảo mỗi ngày. Chỉ cần tốt hơn một chút so với hôm qua.”</div>
+    </section>
+    <section class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" data-auth-tab="login" type="button">Đăng nhập</button>
+        <button class="auth-tab" data-auth-tab="register" type="button">Tạo tài khoản</button>
+      </div>
+      <form id="loginForm" class="auth-form">
+        <div><p class="eyebrow">CHÀO MỪNG EM TRỞ LẠI</p><h2>Tiếp tục hành trình nhé!</h2><p class="muted">Dùng email và mật khẩu em đã đăng ký.</p></div>
+        <label>Email<input type="email" name="email" autocomplete="username" required placeholder="ten@email.com"></label>
+        <label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required minlength="8" placeholder="Ít nhất 8 ký tự"></label>
+        <button class="btn btn-primary btn-block" type="submit">Đăng nhập <span>→</span></button>
+        <p class="form-foot">Tài khoản dành cho học sinh trong lớp. Hãy nhờ GVCN hỗ trợ nếu em chưa đăng ký.</p>
+      </form>
+      <form id="registerForm" class="auth-form hidden">
+        <div><p class="eyebrow">BẮT ĐẦU TỪ MỘT KẾT NỐI</p><h2>Tạo hồ sơ của em</h2><p class="muted">Thông tin được dùng để GVCN hỗ trợ và kết nối học tập.</p></div>
+        <div class="form-grid">
+          <label>Họ và tên<input name="fullName" required maxlength="120" placeholder="Nguyễn Văn A"></label>
+          <label>Lớp<input name="className" required maxlength="30" placeholder="9A1"></label>
+          <label>Email<input type="email" name="email" required placeholder="ten@email.com"></label>
+          <label>Số điện thoại / Zalo<input type="tel" name="phone" required maxlength="30" placeholder="09xx xxx xxx"></label>
+          <label>Biệt danh<input name="nickname" required minlength="2" maxlength="60" placeholder="Tên em muốn hiển thị"></label>
+          <label>Mật khẩu<input type="password" name="password" required minlength="8" maxlength="72" placeholder="Ít nhất 8 ký tự"></label>
+        </div>
+        <label class="check-row"><input type="checkbox" name="shareContact"><span>Em đồng ý chia sẻ số Zalo với bạn cùng lớp khi được duyệt vào nhóm học ở K1 (Ghép đội học tập).</span></label>
+        <button class="btn btn-primary btn-block" type="submit">Tạo tài khoản <span>→</span></button>
+        <p class="form-foot">Thông tin liên hệ không hiển thị công khai.</p>
+      </form>
+    </section>
+  </main>
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <a class="brand-mini" href="#top" aria-label="Góc lớp"><span class="brand-mark small">GL</span><span><b>Góc lớp</b><small>Kết nối · Sẻ chia · Tự giác</small></span></a>
+      <div class="top-actions">
+        <button id="navProfileBtn" class="nav-profile-btn" type="button" data-view="profile" title="Xem hồ sơ học sinh" aria-label="Xem hồ sơ học sinh">
+          <span class="avatar nav-avatar" id="navAvatarInitial">H</span>
+          <span id="studentGreeting" class="greeting"></span>
+        </button>
+        <button id="logoutBtn" class="btn btn-logout" type="button">Đăng xuất</button>
+      </div>
+    </header>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <p class="nav-caption">KHÔNG GIAN CỦA EM</p>
+        <button class="nav-item active" data-view="k1" type="button"><span>⌂</span><span><b>K1 · Kết nối</b><small>Thông báo, ghép đội & trò chuyện riêng</small></span></button>
+        <button class="nav-item" data-view="k2" type="button"><span>♡</span><span><b>K2 · Sẻ chia</b><small>Trạm sạc tâm hồn</small></span></button>
+        <button class="nav-item" data-view="k3" type="button"><span>✓</span><span><b>K3 · Tự giác</b><small>Note & Achieve</small></span></button>
+        <div class="sidebar-note"><span>🌱</span><b>Một bước nhỏ hôm nay</b><p>Cũng là một bước tiến trên hành trình của em.</p></div>
+        <a class="teacher-link" href="/admin.html">Dành cho Giáo viên chủ nhiệm ↗</a>
+      </aside>
+      <main class="content-area" id="top">
+        <section id="view-k1" class="view-section active">
+          <div class="page-heading"><div><p class="eyebrow">K1 · KẾT NỐI</p><h1>Chào em, <span id="welcomeName">bạn nhỏ</span> 🌼</h1><p class="muted">Cùng nhìn lại hành trình và những điều đang chờ phía trước.</p></div><div class="date-chip" id="todayLabel"></div></div>
+          <div class="hero-panel">
+            <div><p class="eyebrow">HÀNH TRÌNH CHINH PHỤC LỚP 10</p><h2 id="countdownText">Mỗi ngày một chút, em sẽ tiến gần hơn.</h2><p id="examCaption" class="hero-sub">Kỳ thi tuyển sinh lớp 10</p></div>
+            <div class="countdown-number"><strong id="countdownDays">—</strong><span>ngày còn lại</span></div>
+            <div class="hero-decoration">✿</div>
+          </div>
+          <div class="section-title"><div><p class="eyebrow">BẢNG TIN LỚP MÌNH</p><h2>Thông tin lớp mình</h2></div></div>
+          <article class="panel"><div class="panel-title"><span class="panel-icon lavender">▤</span><div><h3>Thông báo mới</h3><p class="muted">Những điều em cần biết</p></div></div><div id="announcementList" class="announcement-list announcement-row" aria-live="polite"><p class="muted">Đang tải thông báo...</p></div></article>
+          <section class="study-section" aria-labelledby="studyHeading">
+            <div class="feed-heading study-heading">
+              <div><p class="eyebrow">GHÉP ĐỘI HỌC TẬP</p><h2 id="studyHeading">Tìm bạn học nhóm 👥</h2><p class="muted small-info">Chỉ bạn cùng lớp nhìn thấy. Ứng dụng không tạo chat hay cuộc gọi nhóm — khi được duyệt, các em vào nhóm Zalo/Messenger do chủ nhóm tạo hoặc tự liên hệ với nhau.</p></div>
+              <button id="openStudyGroupForm" class="btn btn-primary" type="button">+ Tìm bạn học nhóm</button>
+            </div>
+            <div class="study-filters" role="group" aria-label="Lọc theo hình thức học">
+              <button class="study-filter active" type="button" data-study-filter="all" aria-pressed="true">Tất cả</button>
+              <button class="study-filter" type="button" data-study-filter="online" aria-pressed="false">💻 Online</button>
+              <button class="study-filter" type="button" data-study-filter="offline" aria-pressed="false">🏫 Offline</button>
+            </div>
+            <div id="studyGroupList" class="study-group-list" aria-live="polite"><p class="muted small-info">Đang tải nhóm học...</p></div>
+          </section>
+          <div class="section-title" id="privateChannel"><div><p class="eyebrow">KÊNH KẾT NỐI RIÊNG</p><h2>Trò chuyện riêng 💌</h2><p class="muted">Gửi tâm sự, thắc mắc hoặc hẹn gặp GVCN. Khi GVCN chấp nhận, em và thầy cô có thể nhắn tin riêng ngay trên web.</p></div></div>
+          <div class="two-col align-start">
+            <form id="privateForm" class="panel form-panel private-form" novalidate>
+              <fieldset class="private-choices">
+                <legend>Em muốn GVCN…</legend>
+                <label class="choice-card"><input type="radio" name="requestType" value="letter" checked><span class="choice-icon">💌</span><b>Đọc tâm sự, thắc mắc của em</b><small>GVCN đọc riêng và có thể mở trò chuyện</small></label>
+                <label class="choice-card"><input type="radio" name="requestType" value="direct"><span class="choice-icon">🤝</span><b>Gặp trực tiếp</b><small>Giờ ra chơi / sau giờ học</small></label>
+              </fieldset>
+              <label class="private-content-field"><span id="privateContentLabel">Điều em muốn chia sẻ hoặc hỏi</span>
+                <textarea id="privateContent" name="content" rows="5" maxlength="3000" placeholder="Em có thể viết về áp lực học tập, chuyện bạn bè, gia đình, thắc mắc về bài học hay chọn trường..."></textarea>
+                <small id="privateCount" class="char-count">0/3000</small>
+              </label>
+              <label id="timeField" class="hidden">Khung giờ phù hợp<input name="preferredTime" maxlength="160" placeholder="Ví dụ: Giờ ra chơi sáng thứ Ba"></label>
+              <p class="privacy-note">🔒 Chỉ GVCN đọc được nội dung này và biết em là ai để có thể liên hệ riêng. Nếu em đang không an toàn hoặc cần người hỗ trợ ngay, hãy tìm người lớn đáng tin cậy/GVCN trực tiếp, đừng chỉ chờ phản hồi trên web.</p>
+              <button id="privateSubmit" class="btn btn-primary" type="submit">Gửi riêng tới GVCN <span>→</span></button>
+            </form>
+            <article class="panel private-history-panel"><div class="panel-title"><span class="panel-icon peach">♡</span><div><h3>Những gì em đã gửi</h3><p class="muted">Theo dõi GVCN đã mở trò chuyện với em chưa</p></div></div><div id="privateHistory" class="stack-list private-history" aria-live="polite"><p class="muted small-info">Đang tải...</p></div></article>
+          </div>
+        </section>
+        <section id="view-k2" class="view-section">
+          <div class="page-heading"><div><p class="eyebrow">K2 · SẺ CHIA</p><h1>Trạm sạc tâm hồn ☁️</h1><p class="muted">Ở đây, em có thể thành thật với cảm xúc của mình. Không có đúng hay sai.</p></div><div class="soft-tag">Không phán xét · Luôn lắng nghe</div></div>
+          <article class="panel mood-panel"><div class="section-title compact"><div><p class="eyebrow">CHECK-IN HÔM NAY</p><h2>Pin cảm xúc của em đang ở mức nào?</h2><p class="muted">Chọn trạng thái gần với cảm nhận hiện tại nhất, rồi trả lời vài câu hỏi ngắn để gửi check-in.</p></div></div>
+            <div class="mood-options">
+              <button class="mood-option" data-emotion="full" type="button"><span>🔋</span><b>Đầy pin</b><small>Vui vẻ, hào hứng</small></button>
+              <button class="mood-option" data-emotion="stable" type="button"><span>🌤️</span><b>Ổn áp</b><small>Bình thường, thư thái</small></button>
+              <button class="mood-option" data-emotion="low" type="button"><span>🌥️</span><b>Hơi tụt pin</b><small>Mệt mỏi, lo lắng nhẹ</small></button>
+              <button class="mood-option" data-emotion="overloaded" type="button"><span>🌧️</span><b>Quá tải</b><small>Căng thẳng, áp lực bài vở</small></button>
+              <button class="mood-option" data-emotion="red" type="button"><span>🧡</span><b>Báo động đỏ</b><small>Rất căng thẳng, buồn bã</small></button>
+            </div>
+            <div id="questionPanel" class="question-panel hidden">
+              <div class="panel-title"><div><p class="eyebrow">MỘT VÀI CÂU HỎI NHẸ NHÀNG</p><h3 id="questionHeading">Em muốn chia sẻ thêm chứ?</h3></div><button id="newQuestionsBtn" class="btn btn-ghost" type="button">↻ Bộ câu hỏi khác</button></div>
+              <form id="answersForm" novalidate>
+                <div id="questionFields"></div>
+                <div class="answers-actions">
+                  <button id="answersSubmit" class="btn btn-primary" type="submit" disabled>Gửi chia sẻ <span>→</span></button>
+                  <span id="answersHint" class="muted small-info" aria-live="polite"></span>
+                </div>
+              </form>
+            </div>
+          </article>
+          <article class="panel rescue-panel"><div class="panel-title"><span class="panel-icon peach">☼</span><div><h3>Góc sơ cứu cảm xúc 60 giây</h3><p class="muted">Dành cho những lúc em muốn chậm lại.</p></div></div>
+            <div class="breathing-box"><div class="breath-circle" id="breathCircle"><span id="breathPhase">Sẵn sàng</span><strong id="breathTimer">60</strong></div><p id="breathHint" class="muted">Hít vào 4s · Giữ 4s · Thở ra 6s</p><div class="button-row"><button id="breathStart" class="btn btn-primary" type="button">Bắt đầu 60 giây</button><button id="breathStop" class="btn btn-ghost" type="button">Dừng</button></div></div>
+          </article>
+          <article class="panel crusher-panel">
+            <div class="panel-title"><span class="panel-icon lavender">🫧</span><div><h3>Máy nghiền muộn phiền</h3><p class="muted">Viết điều làm em bực dọc, rồi để nó tan đi. Nội dung không được lưu hoặc gửi đi.</p></div></div>
+            <div class="crusher-box"><textarea id="crusherText" rows="3" placeholder="Viết ra rồi bấm nút bên dưới..."></textarea><button id="crushBtn" class="btn btn-soft" type="button">✨ Làm tan muộn phiền</button><p id="crusherMessage" class="muted small-info" aria-live="polite"></p></div>
+          </article>
+          <article class="panel grounding-panel"><div class="panel-title"><span class="panel-icon mint">◎</span><div><h3>Bài tập neo giác quan 5–4–3–2–1</h3><p class="muted">Từng bước đưa sự chú ý trở về khoảnh khắc hiện tại. Em có thể dừng bất cứ lúc nào.</p></div></div><div class="grounding-grid"><div><b>5</b><span>thứ em nhìn thấy</span></div><div><b>4</b><span>thứ em có thể chạm</span></div><div><b>3</b><span>âm thanh em nghe</span></div><div><b>2</b><span>mùi hương em nhận ra</span></div><div><b>1</b><span>vị em cảm nhận</span></div></div><div class="grounding-guide" aria-live="polite" aria-atomic="true"><p id="groundingProgress" class="eyebrow">SẴN SÀNG</p><h4 id="groundingPrompt">Mình cùng chậm lại một chút nhé.</h4><p id="groundingHint" class="muted">Không cần ghi lại câu trả lời. Chỉ cần chú ý đến những gì em cảm nhận được.</p></div><div class="button-row"><button id="groundingStart" class="btn btn-primary" type="button">Bắt đầu</button><button id="groundingNext" class="btn btn-primary hidden" type="button">Tiếp theo</button><button id="groundingRestart" class="btn btn-ghost hidden" type="button">Làm lại</button></div></article>
+        </section>
+        <section id="view-k3" class="view-section">
+          <div class="page-heading"><div><p class="eyebrow">K3 · KỶ LUẬT TỰ GIÁC</p><h1>Sổ tay Note & Achieve ✓</h1><p class="muted">Chia nhỏ mục tiêu, kiên trì từng bước và ghi nhận sự tiến bộ của chính mình.</p></div><div class="soft-tag">Tự chủ · Trung thực · Chăm chỉ</div></div>
+          <article class="panel progress-panel"><div><p class="eyebrow">TIẾN ĐỘ MỤC TIÊU</p><h2 id="progressPercent">0% <span>hoàn thành</span></h2><p class="muted" id="progressLabel">Mỗi việc nhỏ hoàn tất đều đáng ghi nhận.</p></div><div class="progress-track"><div id="progressBar" class="progress-fill"></div></div></article>
+          <div class="two-col align-start"><form id="noteForm" class="panel form-panel"><div class="panel-title"><span class="panel-icon peach">✎</span><div><h3>Tạo thẻ mục tiêu mới</h3><p class="muted">Ghi chú công thức, từ vựng hoặc việc cần ôn.</p></div></div><label>Tiêu đề<input name="title" required maxlength="140" placeholder="Ví dụ: Ôn 20 từ vựng Unit 8"></label><label>Nội dung / môn ôn<textarea name="content" rows="3" maxlength="1200" placeholder="Ghi chú ngắn cho bản thân..."></textarea></label><div class="form-grid"><label>Môn học<input name="subject" maxlength="60" placeholder="Toán / Văn / Anh"></label><label>Hạn mục tiêu<input name="dueDate" type="date"></label></div><div class="color-picker-field"><span>Màu thẻ</span><input type="hidden" name="color" id="noteColorInput" value="cream"><div class="color-swatches" id="noteColorSwatches" role="radiogroup" aria-label="Chọn màu thẻ"><button type="button" class="color-swatch active" data-color="cream" style="--swatch:#faf4e8" title="Kem dịu" aria-label="Kem dịu"></button><button type="button" class="color-swatch" data-color="mint" style="--swatch:#dff1e5" title="Xanh mint" aria-label="Xanh mint"></button><button type="button" class="color-swatch" data-color="lavender" style="--swatch:#eae5fb" title="Tím lavender" aria-label="Tím lavender"></button><button type="button" class="color-swatch" data-color="peach" style="--swatch:#ffe6d8" title="Đào nhạt" aria-label="Đào nhạt"></button><button type="button" class="color-swatch" data-color="sky" style="--swatch:#dff0f8" title="Xanh trời" aria-label="Xanh trời"></button></div></div><button class="btn btn-primary" type="submit">Thêm vào sổ tay <span>+</span></button></form><article class="panel"><div class="panel-title"><span class="panel-icon mint">▦</span><div><h3>Mục tiêu của em</h3><p class="muted">Tích Achieve khi em hoàn thành.</p></div></div><div id="noteList" class="note-grid"><p class="muted">Đang tải ghi chú...</p></div></article></div>
+        </section>
+        <section id="view-profile" class="view-section">
+          <div class="page-heading">
+            <div><p class="eyebrow">TÀI KHOẢN HỌC SINH</p><h1>Hồ sơ của em</h1><p class="muted">Thông tin cá nhân được bảo mật và sử dụng để GVCN hỗ trợ em kịp thời.</p></div>
+            <button class="btn btn-ghost" type="button" data-view="k1">← Quay lại K1</button>
+          </div>
+          <article class="panel profile-hero">
+            <div class="avatar profile-avatar" id="profileInitial">H</div>
+            <div>
+              <h2 id="profileName">—</h2>
+              <p id="profileNicknameClass" class="muted">—</p>
+            </div>
+            <span class="profile-badge" id="profileRoleBadge">Vai trò: Học sinh</span>
+          </article>
+          <article class="panel profile-details-panel">
+            <div class="panel-title"><span class="panel-icon mint">☺</span><div><h3>Thông tin chi tiết</h3><p class="muted">Dữ liệu định danh và liên hệ của học sinh</p></div></div>
+            <div class="profile-grid">
+              <div class="profile-field"><span>Họ và tên</span><b id="profileFullName">—</b></div>
+              <div class="profile-field"><span>Biệt danh hiển thị</span><b id="profileNickname">—</b></div>
+              <div class="profile-field"><span>Lớp</span><b id="profileClass">—</b></div>
+              <div class="profile-field"><span>Email đăng nhập</span><b id="profileEmail">—</b></div>
+              <div class="profile-field"><span>Số điện thoại / Zalo</span><b id="profilePhone">—</b></div>
+              <div class="profile-field"><span>Chia sẻ Zalo khi ghép nhóm (K1)</span><b id="profileShareContact">—</b></div>
+              <div class="profile-field"><span>Ngày tham gia</span><b id="profileCreatedAt">—</b></div>
+            </div>
+          </article>
+        </section>
+        <footer class="app-footer">Góc lớp · Yêu thương – An toàn – Tôn trọng <span>© 2026–2027</span></footer>
+      </main>
+    </div>
+    <nav class="mobile-nav" aria-label="Điều hướng chính"><button class="active" data-view="k1" type="button"><span>⌂</span>K1</button><button data-view="k2" type="button"><span>♡</span>K2</button><button data-view="k3" type="button"><span>✓</span>K3</button></nav>
+  </div>
+
+  <!-- K1 · Trò chuyện riêng với GVCN (chỉ hiện khi GVCN đã chấp nhận) -->
+  <button id="chatFab" class="chat-fab hidden" type="button" aria-label="Mở trò chuyện riêng">💬<span id="chatDot" class="chat-dot hidden"></span></button>
+  <section id="chatDock" class="chat-dock hidden" role="dialog" aria-modal="false" aria-labelledby="chatTitle">
+    <header class="chat-head">
+      <span class="chat-avatar" aria-hidden="true">GV</span>
+      <div class="chat-title"><b id="chatTitle">GVCN</b><small id="chatSub">Trò chuyện riêng</small></div>
+      <button class="chat-icon-btn" id="chatMin" type="button" aria-label="Thu nhỏ">—</button>
+      <div class="kebab">
+        <button class="chat-icon-btn" id="chatKebab" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Tùy chọn">⋮</button>
+        <div class="kebab-menu hidden" id="chatMenu" role="menu">
+          <button class="danger" id="chatEnd" type="button" role="menuitem">⏹ Kết thúc trò chuyện</button>
+        </div>
+      </div>
+    </header>
+    <div class="chat-pin">🔒 Chỉ em và GVCN thấy cuộc trò chuyện này. Nếu em đang không an toàn, hãy tìm người lớn ở gần ngay.</div>
+    <div class="chat-body" id="chatBody" aria-live="polite"></div>
+    <div class="chat-ended hidden" id="chatEnded"></div>
+    <form class="chat-input" id="chatForm">
+      <textarea id="chatText" rows="1" maxlength="2000" placeholder="Nhắn cho GVCN..." aria-label="Tin nhắn"></textarea>
+      <button type="submit" aria-label="Gửi">➤</button>
+    </form>
+  </section>
+
+  <div id="studyGroupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studyGroupModalTitle">
+    <form id="studyGroupForm" class="modal-card modal-wide form-panel" novalidate autocomplete="off">
+      <div class="modal-head"><h3 id="studyGroupModalTitle">Tìm bạn học nhóm</h3><button class="icon-btn" type="button" data-close-modal aria-label="Đóng">×</button></div>
+      <input type="hidden" name="groupId">
+      <div class="form-grid">
+        <label>Môn học<input name="subject" required minlength="2" maxlength="60" placeholder="Toán / Văn / Anh..."></label>
+        <label>Số người của nhóm (tính cả em)<input name="capacity" type="number" required min="2" max="10" value="3"></label>
+      </div>
+      <label>Mục tiêu<input name="title" required minlength="3" maxlength="140" placeholder="Ví dụ: Luyện 3 đề hình học trước thứ Sáu"></label>
+      <label>Mô tả thêm (không bắt buộc)<textarea name="description" rows="3" maxlength="1000" placeholder="Em muốn tìm bạn như thế nào, cần chuẩn bị gì..."></textarea></label>
+      <div class="form-grid">
+        <label>Hình thức<select name="mode" required><option value="offline">🏫 Offline</option><option value="online">💻 Online</option><option value="both">🔀 Cả hai</option></select></label>
+        <label>Thời gian mong muốn<input name="preferredTime" required minlength="3" maxlength="160" placeholder="Ví dụ: Chiều thứ Bảy 14h–16h"></label>
+      </div>
+      <label id="studyLocationField">Địa điểm (offline)
+        <input name="location" type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Lớp 9/8, Thư viện trường">
+        <small class="field-help">Ghi rõ nơi các bạn gặp nhau, ví dụ: Lớp 9/8, Thư viện trường, Sân trường.</small>
+      </label>
+      <div id="studyOnlineFields" class="form-grid">
+        <label>Nền tảng học online
+          <input name="onlinePlatform" type="text" maxlength="60" autocomplete="off" placeholder="Ví dụ: Zalo">
+          <small class="field-help">Ví dụ: Zalo, Messenger, Google Meet.</small>
+        </label>
+        <label>Link nhóm (không bắt buộc)
+          <input name="onlineLink" type="url" maxlength="300" autocomplete="off" placeholder="https://zalo.me/g/...">
+          <small class="field-help">Em tự tạo nhóm Zalo/Messenger rồi dán link mời. Chỉ bạn được duyệt mới thấy link.</small>
+        </label>
+      </div>
+      <label class="check-row"><input type="checkbox" name="shareContact"><span>Cho bạn đã được duyệt xem số Zalo/SĐT của em (chỉ hiện khi bạn ấy cũng bật chia sẻ liên hệ).</span></label>
+      <p class="form-error small-info hidden" id="studyGroupFormError" role="alert"></p>
+      <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-modal>Hủy</button><button id="studyGroupSubmit" class="btn btn-primary" type="submit">Đăng bài</button></div>
+    </form>
+  </div>
+  <div id="studyMembersModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studyMembersTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-head"><h3 id="studyMembersTitle">Quản lý thành viên</h3><button class="icon-btn" type="button" data-close-modal aria-label="Đóng">×</button></div>
+      <div id="studyMembersSummary" class="study-members-summary"></div>
+      <div id="studyMembersList" class="study-members-list" aria-live="polite"></div>
+    </div>
+  </div>
+  <div id="studyReportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studyReportTitle">
+    <form id="studyReportForm" class="modal-card modal-wide form-panel">
+      <div class="modal-head"><h3 id="studyReportTitle">Báo cáo bài ghép đội</h3><button class="icon-btn" type="button" data-close-modal aria-label="Đóng">×</button></div>
+      <input type="hidden" name="groupId">
+      <label>Lý do<select name="reason" required><option value="spam">Spam / lặp lại</option><option value="offensive">Ngôn từ không phù hợp</option><option value="unsafe">Địa điểm, link hoặc nội dung không an toàn</option><option value="personal_info">Lộ thông tin cá nhân</option><option value="other">Lý do khác</option></select></label>
+      <label>Mô tả thêm (không bắt buộc)<textarea name="detail" rows="3" maxlength="500"></textarea></label>
+      <p class="privacy-note">Báo cáo chỉ gửi tới GVCN. Chủ bài không biết ai đã báo cáo.</p>
+      <div class="modal-actions"><button class="btn btn-ghost" type="button" data-close-modal>Hủy</button><button class="btn btn-danger" type="submit">Gửi báo cáo</button></div>
+    </form>
+  </div>
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <div class="modal-icon">!</div>
+      <h3 id="confirmTitle">Xác nhận</h3>
+      <p id="confirmMessage" class="muted"></p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-ghost" type="button">Hủy</button>
+        <button id="confirmOk" class="btn btn-danger" type="button">Xóa</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

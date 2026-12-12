@@ -1,0 +1,32 @@
+/* overrides.css — nạp SAU k1-updates.css và chat.css (index.html + admin.html) */
+
+/* K1 · Trò chuyện riêng: còn 2 lựa chọn */
+.private-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:720px){.private-choices{grid-template-columns:1fr}}
+
+/* K1 · "Những gì em đã gửi": cuộn trong khung thay vì kéo dài trang */
+.private-history{max-height:520px;overflow-y:auto;padding-right:6px;overscroll-behavior:contain;scrollbar-width:thin}
+.private-history::-webkit-scrollbar{width:6px}
+.private-history::-webkit-scrollbar-thumb{background:#d4dfd8;border-radius:99px}
+@media(max-width:720px){.private-history{max-height:420px}}
+
+/* Ghép đội: dòng gợi ý dưới ô nhập */
+.field-help{font-weight:500;font-size:11px;color:#7f8c85}
+
+/* Admin: số thông báo mới trên sidebar */
+.admin-nav{display:flex;align-items:center;gap:6px}
+.admin-nav .nav-badge{margin-left:auto}
+
+/* K2 · Pin cảm xúc: chờ câu hỏi + bắt buộc trả lời đủ */
+.mood-option:disabled{cursor:wait;opacity:.6}
+.question-loading{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px;border-radius:12px;background:#f6f9f7;color:#5d6b63;font-size:13px}
+.question-loading.error{background:#fff4f2;color:#a4402a}
+.spinner{width:18px;height:18px;border-radius:50%;border:3px solid #d4e4da;border-top-color:var(--green,#507e6b);animation:hcSpin .8s linear infinite;flex:0 0 auto}
+@keyframes hcSpin{to{transform:rotate(360deg)}}
+.required-star{color:#d64535;font-weight:800}
+.question-field.answered b{color:#2f6b4c}
+.answers-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+#answersSubmit:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+
+/* Admin · Tín hiệu cảm xúc: nút xóa nhỏ trong thẻ check-in */
+.btn-delete-sm{padding:4px 10px;font-size:10.5px}
