@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f8f5">
-  <meta name="description" content="Góc lớp — Kết nối, Sẻ chia, Kỷ luật tự giác.">
+  <meta name="description" content="Góc lớp — Kết nối và Sẻ chia.">
   <title>Góc lớp</title>
   <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/k1-updates.css">
@@ -18,12 +18,11 @@
   <main id="authView" class="auth-shell hidden">
     <section class="auth-brand">
       <div class="brand-mark">GL</div>
-      <p class="eyebrow">MỘT LỚP HỌC · BA ĐIỀU TỬ TẾ</p>
+      <p class="eyebrow">GÓC LỚP CỦA CHÚNG MÌNH</p>
       <h1>Góc<br><span>lớp</span></h1>
       <p class="hero-copy">Mỗi ngày đến lớp là một ngày được kết nối, được lắng nghe và được lớn lên theo cách của riêng mình.</p>
       <div class="four-pillars">
         <span class="pillar p1">01 · Kết nối</span><span class="pillar p2">02 · Sẻ chia</span>
-        <span class="pillar p3">03 · Kỷ luật tự giác</span>
       </div>
       <div class="auth-quote">“Không cần phải hoàn hảo mỗi ngày. Chỉ cần tốt hơn một chút so với hôm qua.”</div>
     </section>
@@ -33,19 +32,41 @@
         <button class="auth-tab" data-auth-tab="register" type="button">Tạo tài khoản</button>
       </div>
       <form id="loginForm" class="auth-form">
-        <div><p class="eyebrow">CHÀO MỪNG EM TRỞ LẠI</p><h2>Tiếp tục hành trình nhé!</h2><p class="muted">Dùng email và mật khẩu em đã đăng ký.</p></div>
-        <label>Email<input type="email" name="email" autocomplete="username" required placeholder="ten@email.com"></label>
+        <div><p class="eyebrow">CHÀO MỪNG EM TRỞ LẠI</p><h2>Tiếp tục hành trình nhé!</h2><p class="muted">Dùng số điện thoại và mật khẩu em đã đăng ký.</p></div>
+        <label>Số điện thoại / Zalo<input type="tel" name="phone" inputmode="tel" autocomplete="username" required placeholder="09xx xxx xxx"></label>
         <label>Mật khẩu<input type="password" name="password" autocomplete="current-password" required minlength="8" placeholder="Ít nhất 8 ký tự"></label>
         <button class="btn btn-primary btn-block" type="submit">Đăng nhập <span>→</span></button>
+        <p class="form-foot"><button type="button" id="forgotLink" class="btn btn-ghost">Quên mật khẩu?</button></p>
         <p class="form-foot">Tài khoản dành cho học sinh trong lớp. Hãy nhờ GVCN hỗ trợ nếu em chưa đăng ký.</p>
       </form>
-      <form id="registerForm" class="auth-form hidden">
+      <form id="forgotForm" class="auth-form hidden" novalidate autocomplete="off">
+        <div><p class="eyebrow">LẤY LẠI MẬT KHẨU</p><h2>Em quên mật khẩu?</h2><p class="muted">Nhập đúng thông tin em đã đăng ký để đặt mật khẩu mới.</p></div>
+        <div class="form-grid">
+          <label>Số điện thoại / Zalo<input type="tel" name="phone" inputmode="tel" required maxlength="20" placeholder="09xx xxx xxx"></label>
+          <label>Họ và tên<input name="fullName" required maxlength="120"></label>
+          <label>Lớp<input name="className" required maxlength="5" placeholder="9/8"></label>
+          <label>Biệt danh<input name="nickname" required maxlength="60"></label>
+          <label>Mật khẩu mới<input type="password" name="newPassword" autocomplete="new-password" required minlength="8" maxlength="72" placeholder="Ít nhất 8 ký tự"></label>
+          <label>Nhập lại mật khẩu mới<input type="password" name="confirmPassword" autocomplete="new-password" required maxlength="72"></label>
+        </div>
+        <p class="form-error small-info hidden" id="forgotError" role="alert"></p>
+        <button class="btn btn-primary btn-block" type="submit" id="forgotSubmit">Đặt lại mật khẩu</button>
+        <p class="form-foot"><button type="button" id="forgotBack" class="btn btn-ghost">← Quay lại đăng nhập</button></p>
+      </form>
+      <form id="registerForm" class="auth-form hidden" novalidate>
         <div><p class="eyebrow">BẮT ĐẦU TỪ MỘT KẾT NỐI</p><h2>Tạo hồ sơ của em</h2><p class="muted">Thông tin được dùng để GVCN hỗ trợ và kết nối học tập.</p></div>
         <div class="form-grid">
           <label>Họ và tên<input name="fullName" required maxlength="120" placeholder="Nguyễn Văn A"></label>
-          <label>Lớp<input name="className" required maxlength="30" placeholder="9A1"></label>
-          <label>Email<input type="email" name="email" required placeholder="ten@email.com"></label>
-          <label>Số điện thoại / Zalo<input type="tel" name="phone" required maxlength="30" placeholder="09xx xxx xxx"></label>
+          <label>Lớp
+            <input name="className" id="regClassName" required maxlength="5" inputmode="text" autocomplete="off" placeholder="9/8">
+            <small class="field-help">Ví dụ: 9/8 (khối 9, lớp 8). Ghi bằng số và dấu “/”, không ghi chữ hay dấu chấm.</small>
+            <small class="field-error hidden" id="regClassNameError" role="alert"></small>
+          </label>
+          <label>Số điện thoại / Zalo
+            <input type="tel" name="phone" id="regPhone" inputmode="tel" required maxlength="20" autocomplete="tel" placeholder="09xx xxx xxx">
+            <small class="field-help">Em dùng số này để đăng nhập, ví dụ: 0912345678.</small>
+            <small class="field-error hidden" id="regPhoneError" role="alert"></small>
+          </label>
           <label>Biệt danh<input name="nickname" required minlength="2" maxlength="60" placeholder="Tên em muốn hiển thị"></label>
           <label>Mật khẩu<input type="password" name="password" required minlength="8" maxlength="72" placeholder="Ít nhất 8 ký tự"></label>
         </div>
@@ -57,7 +78,7 @@
   </main>
   <div id="appView" class="app-shell hidden">
     <header class="topbar">
-      <a class="brand-mini" href="#top" aria-label="Góc lớp"><span class="brand-mark small">GL</span><span><b>Góc lớp</b><small>Kết nối · Sẻ chia · Tự giác</small></span></a>
+      <a class="brand-mini" href="#top" aria-label="Góc lớp"><span class="brand-mark small">GL</span><span><b>Góc lớp</b><small>Kết nối · Sẻ chia</small></span></a>
       <div class="top-actions">
         <button id="navProfileBtn" class="nav-profile-btn" type="button" data-view="profile" title="Xem hồ sơ học sinh" aria-label="Xem hồ sơ học sinh">
           <span class="avatar nav-avatar" id="navAvatarInitial">H</span>
@@ -71,7 +92,6 @@
         <p class="nav-caption">KHÔNG GIAN CỦA EM</p>
         <button class="nav-item active" data-view="k1" type="button"><span>⌂</span><span><b>K1 · Kết nối</b><small>Thông báo, ghép đội & trò chuyện riêng</small></span></button>
         <button class="nav-item" data-view="k2" type="button"><span>♡</span><span><b>K2 · Sẻ chia</b><small>Trạm sạc tâm hồn</small></span></button>
-        <button class="nav-item" data-view="k3" type="button"><span>✓</span><span><b>K3 · Tự giác</b><small>Note & Achieve</small></span></button>
         <div class="sidebar-note"><span>🌱</span><b>Một bước nhỏ hôm nay</b><p>Cũng là một bước tiến trên hành trình của em.</p></div>
         <a class="teacher-link" href="/admin.html">Dành cho Giáo viên chủ nhiệm ↗</a>
       </aside>
@@ -146,11 +166,6 @@
           </article>
           <article class="panel grounding-panel"><div class="panel-title"><span class="panel-icon mint">◎</span><div><h3>Bài tập neo giác quan 5–4–3–2–1</h3><p class="muted">Từng bước đưa sự chú ý trở về khoảnh khắc hiện tại. Em có thể dừng bất cứ lúc nào.</p></div></div><div class="grounding-grid"><div><b>5</b><span>thứ em nhìn thấy</span></div><div><b>4</b><span>thứ em có thể chạm</span></div><div><b>3</b><span>âm thanh em nghe</span></div><div><b>2</b><span>mùi hương em nhận ra</span></div><div><b>1</b><span>vị em cảm nhận</span></div></div><div class="grounding-guide" aria-live="polite" aria-atomic="true"><p id="groundingProgress" class="eyebrow">SẴN SÀNG</p><h4 id="groundingPrompt">Mình cùng chậm lại một chút nhé.</h4><p id="groundingHint" class="muted">Không cần ghi lại câu trả lời. Chỉ cần chú ý đến những gì em cảm nhận được.</p></div><div class="button-row"><button id="groundingStart" class="btn btn-primary" type="button">Bắt đầu</button><button id="groundingNext" class="btn btn-primary hidden" type="button">Tiếp theo</button><button id="groundingRestart" class="btn btn-ghost hidden" type="button">Làm lại</button></div></article>
         </section>
-        <section id="view-k3" class="view-section">
-          <div class="page-heading"><div><p class="eyebrow">K3 · KỶ LUẬT TỰ GIÁC</p><h1>Sổ tay Note & Achieve ✓</h1><p class="muted">Chia nhỏ mục tiêu, kiên trì từng bước và ghi nhận sự tiến bộ của chính mình.</p></div><div class="soft-tag">Tự chủ · Trung thực · Chăm chỉ</div></div>
-          <article class="panel progress-panel"><div><p class="eyebrow">TIẾN ĐỘ MỤC TIÊU</p><h2 id="progressPercent">0% <span>hoàn thành</span></h2><p class="muted" id="progressLabel">Mỗi việc nhỏ hoàn tất đều đáng ghi nhận.</p></div><div class="progress-track"><div id="progressBar" class="progress-fill"></div></div></article>
-          <div class="two-col align-start"><form id="noteForm" class="panel form-panel"><div class="panel-title"><span class="panel-icon peach">✎</span><div><h3>Tạo thẻ mục tiêu mới</h3><p class="muted">Ghi chú công thức, từ vựng hoặc việc cần ôn.</p></div></div><label>Tiêu đề<input name="title" required maxlength="140" placeholder="Ví dụ: Ôn 20 từ vựng Unit 8"></label><label>Nội dung / môn ôn<textarea name="content" rows="3" maxlength="1200" placeholder="Ghi chú ngắn cho bản thân..."></textarea></label><div class="form-grid"><label>Môn học<input name="subject" maxlength="60" placeholder="Toán / Văn / Anh"></label><label>Hạn mục tiêu<input name="dueDate" type="date"></label></div><div class="color-picker-field"><span>Màu thẻ</span><input type="hidden" name="color" id="noteColorInput" value="cream"><div class="color-swatches" id="noteColorSwatches" role="radiogroup" aria-label="Chọn màu thẻ"><button type="button" class="color-swatch active" data-color="cream" style="--swatch:#faf4e8" title="Kem dịu" aria-label="Kem dịu"></button><button type="button" class="color-swatch" data-color="mint" style="--swatch:#dff1e5" title="Xanh mint" aria-label="Xanh mint"></button><button type="button" class="color-swatch" data-color="lavender" style="--swatch:#eae5fb" title="Tím lavender" aria-label="Tím lavender"></button><button type="button" class="color-swatch" data-color="peach" style="--swatch:#ffe6d8" title="Đào nhạt" aria-label="Đào nhạt"></button><button type="button" class="color-swatch" data-color="sky" style="--swatch:#dff0f8" title="Xanh trời" aria-label="Xanh trời"></button></div></div><button class="btn btn-primary" type="submit">Thêm vào sổ tay <span>+</span></button></form><article class="panel"><div class="panel-title"><span class="panel-icon mint">▦</span><div><h3>Mục tiêu của em</h3><p class="muted">Tích Achieve khi em hoàn thành.</p></div></div><div id="noteList" class="note-grid"><p class="muted">Đang tải ghi chú...</p></div></article></div>
-        </section>
         <section id="view-profile" class="view-section">
           <div class="page-heading">
             <div><p class="eyebrow">TÀI KHOẢN HỌC SINH</p><h1>Hồ sơ của em</h1><p class="muted">Thông tin cá nhân được bảo mật và sử dụng để GVCN hỗ trợ em kịp thời.</p></div>
@@ -163,6 +178,7 @@
               <p id="profileNicknameClass" class="muted">—</p>
             </div>
             <span class="profile-badge" id="profileRoleBadge">Vai trò: Học sinh</span>
+            <button id="profileEditBtn" class="btn btn-soft" type="button">✎ Chỉnh sửa hồ sơ</button>
           </article>
           <article class="panel profile-details-panel">
             <div class="panel-title"><span class="panel-icon mint">☺</span><div><h3>Thông tin chi tiết</h3><p class="muted">Dữ liệu định danh và liên hệ của học sinh</p></div></div>
@@ -170,17 +186,40 @@
               <div class="profile-field"><span>Họ và tên</span><b id="profileFullName">—</b></div>
               <div class="profile-field"><span>Biệt danh hiển thị</span><b id="profileNickname">—</b></div>
               <div class="profile-field"><span>Lớp</span><b id="profileClass">—</b></div>
-              <div class="profile-field"><span>Email đăng nhập</span><b id="profileEmail">—</b></div>
-              <div class="profile-field"><span>Số điện thoại / Zalo</span><b id="profilePhone">—</b></div>
+              <div class="profile-field"><span>Số điện thoại / Zalo (dùng để đăng nhập)</span><b id="profilePhone">—</b></div>
               <div class="profile-field"><span>Chia sẻ Zalo khi ghép nhóm (K1)</span><b id="profileShareContact">—</b></div>
               <div class="profile-field"><span>Ngày tham gia</span><b id="profileCreatedAt">—</b></div>
             </div>
           </article>
+          <div id="profileEditArea" class="hidden">
+            <article class="panel form-panel">
+              <div class="panel-title"><span class="panel-icon lavender">✎</span><div><h3>Chỉnh sửa hồ sơ</h3><p class="muted">Lớp do GVCN quản lý nên em chưa tự sửa được.</p></div></div>
+              <form id="profileEditForm" novalidate autocomplete="off">
+                <div class="form-grid">
+                  <label>Họ và tên<input name="fullName" required minlength="3" maxlength="120"></label>
+                  <label>Biệt danh<input name="nickname" required minlength="2" maxlength="60"></label>
+                  <label>Số điện thoại / Zalo (dùng để đăng nhập)
+                    <input type="tel" name="phone" id="profilePhoneInput" inputmode="tel" required maxlength="20">
+                    <small class="field-error hidden" id="profilePhoneError" role="alert"></small>
+                  </label>
+                  <label id="profileCurrentPwField" class="hidden">Mật khẩu hiện tại (để đổi số điện thoại)
+                    <input type="password" name="currentPassword" autocomplete="current-password" maxlength="72">
+                  </label>
+                </div>
+                <label class="check-row"><input type="checkbox" name="shareContact"><span>Em đồng ý chia sẻ số Zalo với bạn cùng lớp khi được duyệt vào nhóm học ở K1.</span></label>
+                <p class="form-error small-info hidden" id="profileEditError" role="alert"></p>
+                <div class="modal-actions">
+                  <button class="btn btn-ghost" type="button" id="profileEditCancel">Đóng</button>
+                  <button class="btn btn-primary" type="submit" id="profileEditSubmit">Lưu thay đổi</button>
+                </div>
+              </form>
+            </article>
+          </div>
         </section>
         <footer class="app-footer">Góc lớp · Yêu thương – An toàn – Tôn trọng <span>© 2026–2027</span></footer>
       </main>
     </div>
-    <nav class="mobile-nav" aria-label="Điều hướng chính"><button class="active" data-view="k1" type="button"><span>⌂</span>K1</button><button data-view="k2" type="button"><span>♡</span>K2</button><button data-view="k3" type="button"><span>✓</span>K3</button></nav>
+    <nav class="mobile-nav" aria-label="Điều hướng chính"><button class="active" data-view="k1" type="button"><span>⌂</span>K1</button><button data-view="k2" type="button"><span>♡</span>K2</button></nav>
   </div>
 
   <!-- K1 · Trò chuyện riêng với GVCN (chỉ hiện khi GVCN đã chấp nhận) -->

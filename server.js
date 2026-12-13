@@ -7,6 +7,7 @@ const cookieParser = require('cookie-parser');
 const { rateLimit } = require('express-rate-limit');
 const { query, pool } = require('./src/db');
 const { createToken, setSessionCookie, clearSessionCookie, readRoleSession } = require('./src/middleware/auth');
+const phoneAuth = require('./src/middleware/phoneAuth');
 const { initWebSocket } = require('./src/realtime');
 const authRoutes = require('./src/routes/auth');
 const studentRoutes = require('./src/routes/student');
@@ -14,6 +15,8 @@ const studyGroupRoutes = require('./src/routes/studyGroups');
 const { studentChatRouter, adminChatRouter } = require('./src/routes/chat');
 const { studentCheckinRouter, adminCheckinRouter } = require('./src/routes/checkins');
 const adminRoutes = require('./src/routes/admin');
+const accountRoutes = require('./src/routes/account');
+
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -58,13 +61,14 @@ const authLimiter = rateLimit({
 app.get('/api/health', async (_req, res) => {
   try {
     await query('select 1');
-    res.json({ ok: true, database: 'connected', app: 'happy-class-4k' });
+    res.json({ ok: true, database: 'connected', app: 'goc-lop' });
   } catch (error) {
     res.status(503).json({ ok: false, database: 'disconnected', message: error.message });
   }
 });
 
-app.use('/api/auth', authLimiter, authRoutes);
+// phoneAuth: đăng ký/đăng nhập bằng số điện thoại (không dùng email).
+app.use('/api/auth', authLimiter, phoneAuth, authRoutes);
 
 app.post('/api/admin/login', authLimiter, (req, res) => {
   const username = String(req.body?.username || '');
@@ -110,7 +114,7 @@ app.use('/api/student/checkins', studentCheckinRouter);
 app.use('/api/admin/checkins', adminCheckinRouter);
 app.use('/api/student', studentRoutes);
 app.use('/api/admin', adminRoutes);
-
+app.use('/api/account', accountRoutes);
 app.use(express.static(path.join(__dirname, 'public'), {
   extensions: ['html'],
   maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0
@@ -127,14 +131,14 @@ app.use((err, _req, res, _next) => {
 });
 
 const server = app.listen(PORT, () => {
-  console.log(`\n🌱 Happy Class 4K is running at http://localhost:${PORT}`);
+  console.log(`\n🌱 Góc lớp is running at http://localhost:${PORT}`);
   console.log(`👩‍🏫 Teacher dashboard: http://localhost:${PORT}/admin.html`);
   console.log(`🔎 Health check: http://localhost:${PORT}/api/health\n`);
 });
 initWebSocket(server);
 
 async function shutdown() {
-  console.log('\nShutting down Happy Class 4K...');
+  console.log('\nShutting down Góc lớp...');
   server.close(async () => {
     await pool.end();
     process.exit(0);

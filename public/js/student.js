@@ -31,6 +31,7 @@
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char]));
   }
+  // Thông báo nổi giữa màn hình (vị trí do overrides.css quyết định).
   function toast(message) {
     const element = $('#toast');
     element.textContent = message;
@@ -75,7 +76,7 @@
       state.student = null;
       showAuth();
     }
-    if (!response.ok) throw new Error(data.error || 'Có lỗi xảy ra. Em thử lại nhé.');
+    if (!response.ok) throw new Error(data.error || `Có lỗi xảy ra (mã ${response.status}). Em thử lại nhé.`);
     return data;
   }
   function jsonOptions(method, body) {
@@ -97,6 +98,7 @@
     $$('.auth-tab').forEach(button => button.classList.toggle('active', button.dataset.authTab === tab));
     $('#loginForm').classList.toggle('hidden', tab !== 'login');
     $('#registerForm').classList.toggle('hidden', tab !== 'register');
+    $('#forgotForm').classList.add('hidden');
   }
   function disconnectWebSocket() {
     clearTimeout(state.wsReconnectTimer);
@@ -127,8 +129,6 @@
         loadPrivateHistory();
       } else if (msg.type === 'chat:changed' || msg.type === 'chat:message') {
         handleChatRealtime(msg);
-      } else if (msg.type === 'notes:changed') {
-        loadNotes();
       } else if (msg.type === 'study-groups:changed' || msg.type === 'study-groups:membership:changed') {
         handleStudyRealtime(msg);
       }
@@ -154,7 +154,6 @@
     $('#profileFullName').textContent = student.full_name;
     $('#profileNickname').textContent = student.nickname;
     $('#profileClass').textContent = student.class_name;
-    $('#profileEmail').textContent = student.email;
     $('#profilePhone').textContent = student.phone;
     $('#profileShareContact').textContent = student.share_contact ? 'Đang bật (chia sẻ khi ghép nhóm)' : 'Chưa bật';
     $('#profileCreatedAt').textContent = student.created_at ? formatDate(student.created_at) : '—';
@@ -461,30 +460,81 @@
     }
   }
 
-  // Main navigation
+  // Main navigation (K1, K2 và hồ sơ)
   function switchView(view) {
     state.currentView = view;
     $$('.view-section').forEach(section => section.classList.toggle('active', section.id === `view-${view}`));
     $$('[data-view]').forEach(button => button.classList.toggle('active', button.dataset.view === view));
     if (view === 'k1') loadStudyGroups({ silent: true });
-    if (view === 'k4') loadNotes();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   $$('[data-view]').forEach(button => button.addEventListener('click', () => switchView(button.dataset.view)));
   $$('.auth-tab').forEach(button => button.addEventListener('click', () => setAuthTab(button.dataset.authTab)));
+
+  // Đăng ký / đăng nhập bằng số điện thoại.
+  // Lớp phải đúng dạng số/số (ví dụ 9/8); "9.8", "9a8", "chín tám" đều bị chặn ở cả trình duyệt lẫn server.
+  const CLASS_RE = /^[1-9]\d?\/[1-9]\d?$/;
+  const CLASS_ERROR = 'Lớp chưa đúng. Hãy ghi dạng số/số, ví dụ 9/8 (không ghi chữ như “chín tám” hay dấu chấm như 9.8).';
+  const PHONE_ERROR = 'Số điện thoại chưa đúng. Hãy nhập 9 – 11 chữ số, ví dụ 0912345678.';
+  const digitsOf = value => String(value || '').replace(/\D/g, '');
+  const checkClassName = value => (CLASS_RE.test(String(value).trim()) ? '' : CLASS_ERROR);
+  const checkPhone = value => {
+    const raw = String(value).trim();
+    const digits = digitsOf(raw);
+    return /^[\d\s.\-+()]+$/.test(raw) && digits.length >= 9 && digits.length <= 11 ? '' : PHONE_ERROR;
+  };
+  function bindFieldValidation(input, errorEl, check) {
+    const run = () => {
+      const message = input.value.trim() ? check(input.value) : '';
+      input.setCustomValidity(message);
+      errorEl.textContent = message;
+      errorEl.classList.toggle('hidden', !message);
+      input.classList.toggle('invalid', Boolean(message));
+      return !message;
+    };
+    input.addEventListener('input', run);
+    input.addEventListener('blur', run);
+    return run;
+  }
+  const validateRegClass = bindFieldValidation($('#regClassName'), $('#regClassNameError'), checkClassName);
+  const validateRegPhone = bindFieldValidation($('#regPhone'), $('#regPhoneError'), checkPhone);
+
   $('#loginForm').addEventListener('submit', async event => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     try {
-      const { student, token } = await api('/api/auth/login', jsonOptions('POST', Object.fromEntries(form.entries())));
+      const phone = digitsOf(form.get('phone'));
+      if (phone.length < 9) throw new Error(PHONE_ERROR);
+      const { student, token } = await api('/api/auth/login', jsonOptions('POST', { phone, password: form.get('password') }));
       showApp(student, token); toast('Chào mừng em quay trở lại!');
     } catch (error) { toast(error.message); }
   });
   $('#registerForm').addEventListener('submit', async event => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const payload = Object.fromEntries(form.entries());
-    payload.shareContact = form.has('shareContact');
+    const formEl = event.currentTarget;
+    const form = new FormData(formEl);
+    // Kiểm tra từng ô theo thứ tự trên màn hình; ô đầu tiên sai sẽ được báo và đưa con trỏ về đó.
+    const className = String(form.get('className') || '').trim();
+    const classMessage = className ? checkClassName(className) : 'Em chưa nhập lớp. Hãy ghi dạng số/số, ví dụ 9/8.';
+    if (classMessage) {
+      $('#regClassNameError').textContent = classMessage; $('#regClassNameError').classList.remove('hidden');
+      $('#regClassName').classList.add('invalid'); $('#regClassName').focus(); return toast(classMessage);
+    }
+    const phoneMessage = String(form.get('phone') || '').trim() ? checkPhone(form.get('phone')) : 'Em chưa nhập số điện thoại.';
+    if (phoneMessage) {
+      $('#regPhoneError').textContent = phoneMessage; $('#regPhoneError').classList.remove('hidden');
+      $('#regPhone').classList.add('invalid'); $('#regPhone').focus(); return toast(phoneMessage);
+    }
+    const payload = {
+      fullName: String(form.get('fullName') || '').trim(),
+      className,
+      phone: digitsOf(form.get('phone')),
+      nickname: String(form.get('nickname') || '').trim(),
+      password: form.get('password'),
+      shareContact: form.has('shareContact')
+    };
+    if (!payload.fullName || payload.nickname.length < 2) return toast('Em hãy điền họ tên và biệt danh (ít nhất 2 ký tự) nhé.');
+    if (String(payload.password || '').length < 8) return toast('Mật khẩu cần ít nhất 8 ký tự.');
     try {
       const { student, token } = await api('/api/auth/register', jsonOptions('POST', payload));
       showApp(student, token); toast('Tài khoản đã được tạo. Chào mừng em!');
@@ -496,6 +546,107 @@
     state.student = null;
     showAuth();
     setAuthTab('login');
+  });
+
+  // Hồ sơ: tự sửa thông tin cá nhân
+  const profileEditArea = $('#profileEditArea');
+  const profileEditForm = $('#profileEditForm');
+  const validateProfilePhone = bindFieldValidation($('#profilePhoneInput'), $('#profilePhoneError'), checkPhone);
+
+  function syncPhonePasswordField() {
+    const changed = digitsOf(profileEditForm.elements.phone.value) !== digitsOf(state.student?.phone);
+    $('#profileCurrentPwField').classList.toggle('hidden', !changed);
+    profileEditForm.elements.currentPassword.required = changed;
+    if (!changed) profileEditForm.elements.currentPassword.value = '';
+  }
+  function closeProfileEdit() {
+    profileEditArea.classList.add('hidden');
+    profileEditForm.reset();
+  }
+  function openProfileEdit() {
+    const s = state.student;
+    if (!s) return;
+    profileEditForm.reset();
+    profileEditForm.elements.fullName.value = s.full_name || '';
+    profileEditForm.elements.nickname.value = s.nickname || '';
+    profileEditForm.elements.phone.value = s.phone || '';
+    profileEditForm.elements.shareContact.checked = Boolean(s.share_contact);
+    $('#profileEditError').classList.add('hidden');
+    validateProfilePhone();
+    syncPhonePasswordField();
+    profileEditArea.classList.remove('hidden');
+    profileEditArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    profileEditForm.elements.fullName.focus();
+  }
+  $('#profileEditBtn').addEventListener('click', openProfileEdit);
+  $('#profileEditCancel').addEventListener('click', closeProfileEdit);
+  $('#logoutBtn').addEventListener('click', closeProfileEdit);
+  profileEditForm.elements.phone.addEventListener('input', syncPhonePasswordField);
+
+  profileEditForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const errorBox = $('#profileEditError');
+    errorBox.classList.add('hidden');
+    if (!profileEditForm.reportValidity()) return;
+    const f = profileEditForm.elements;
+    const body = {
+      fullName: f.fullName.value.trim(),
+      nickname: f.nickname.value.trim(),
+      phone: digitsOf(f.phone.value),
+      shareContact: f.shareContact.checked
+    };
+    if (!$('#profileCurrentPwField').classList.contains('hidden')) body.currentPassword = f.currentPassword.value;
+    await withBusy($('#profileEditSubmit'), async () => {
+      try {
+        const { student, message } = await api('/api/account/profile', jsonOptions('PATCH', body));
+        state.student = student;
+        populateProfile(student);
+        closeProfileEdit();
+        toast(message);
+      } catch (error) {
+        errorBox.textContent = error.message;
+        errorBox.classList.remove('hidden');
+      }
+    });
+  });
+
+  // Quên mật khẩu (trang đăng nhập)
+  const forgotForm = $('#forgotForm');
+  $('#forgotLink').addEventListener('click', () => {
+    $$('.auth-tab').forEach(button => button.classList.remove('active'));
+    $('#loginForm').classList.add('hidden');
+    $('#registerForm').classList.add('hidden');
+    forgotForm.reset();
+    $('#forgotError').classList.add('hidden');
+    forgotForm.classList.remove('hidden');
+  });
+  $('#forgotBack').addEventListener('click', () => setAuthTab('login'));
+  forgotForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const errorBox = $('#forgotError');
+    const f = forgotForm.elements;
+    const fail = message => { errorBox.textContent = message; errorBox.classList.remove('hidden'); };
+    errorBox.classList.add('hidden');
+    const phoneError = checkPhone(f.phone.value);
+    if (phoneError) return fail(phoneError);
+    if (!f.fullName.value.trim() || !f.nickname.value.trim()) return fail('Em hãy nhập đủ họ tên và biệt danh đã đăng ký.');
+    const classError = checkClassName(f.className.value);
+    if (classError) return fail(classError);
+    if (f.newPassword.value.length < 8) return fail('Mật khẩu mới cần ít nhất 8 ký tự.');
+    if (f.newPassword.value !== f.confirmPassword.value) return fail('Hai mật khẩu mới chưa giống nhau.');
+    await withBusy($('#forgotSubmit'), async () => {
+      try {
+        const result = await api('/api/account/forgot-password', jsonOptions('POST', {
+          phone: digitsOf(f.phone.value),
+          fullName: f.fullName.value.trim(),
+          className: f.className.value.trim(),
+          nickname: f.nickname.value.trim(),
+          newPassword: f.newPassword.value
+        }));
+        setAuthTab('login');
+        toast(result.message);
+      } catch (error) { fail(error.message); }
+    });
   });
 
   // K2: Pin cảm xúc.
@@ -1031,64 +1182,6 @@
     } catch (error) { toast(error.message); }
   });
 
-  // K4: goal cards and completion.
-  async function loadNotes() {
-    try {
-      const { notes } = await api('/api/student/notes');
-      const done = notes.filter(note => note.is_done).length;
-      const percentage = notes.length ? Math.round(done / notes.length * 100) : 0;
-      $('#progressPercent').innerHTML = `${percentage}% <span>hoàn thành</span>`;
-      $('#progressLabel').textContent = `${done}/${notes.length} mục tiêu đã Achieve. ${percentage === 100 && notes.length ? 'Em đã hoàn thành tất cả mục tiêu!' : 'Cố gắng từng chút một nhé.'}`;
-      $('#progressBar').style.width = `${percentage}%`;
-      $('#noteList').innerHTML = notes.length ? notes.map(note => `
-        <article class="note-card ${escapeHtml(note.color)} ${note.is_done ? 'done' : ''}" data-note-id="${note.id}">
-          <div class="note-actions"><small>${escapeHtml(note.subject || 'Mục tiêu cá nhân')}</small><button data-delete-note type="button" title="Xóa thẻ">×</button></div>
-          <h4>${escapeHtml(note.title)}</h4><p>${escapeHtml(note.content)}</p>
-          <small>${note.due_date ? `Hạn: ${formatDate(note.due_date)}` : formatDate(note.created_at)}</small>
-          <div class="note-actions"><span></span><button data-toggle-note type="button">${note.is_done ? '↶ Chưa xong' : '✓ Achieve'}</button></div>
-        </article>
-      `).join('') : '<p class="muted small-info">Chưa có mục tiêu. Hãy tạo thẻ đầu tiên của em nhé.</p>';
-    } catch (error) { $('#noteList').innerHTML = `<p class="muted">${escapeHtml(error.message)}</p>`; }
-  }
-  function selectNoteColor(color) {
-    $('#noteColorInput').value = color;
-    $$('#noteColorSwatches .color-swatch').forEach(btn => btn.classList.toggle('active', btn.dataset.color === color));
-  }
-  $('#noteColorSwatches').addEventListener('click', event => {
-    const btn = event.target.closest('.color-swatch');
-    if (btn) selectNoteColor(btn.dataset.color);
-  });
-  $('#noteForm').addEventListener('submit', async event => {
-    event.preventDefault();
-    const formEl = event.currentTarget;
-    const form = new FormData(formEl);
-    const body = Object.fromEntries(form.entries());
-    body.dueDate = body.dueDate || null;
-    try {
-      await api('/api/student/notes', jsonOptions('POST', body));
-      formEl.reset();
-      selectNoteColor('cream');
-      toast('Đã thêm thẻ mục tiêu vào sổ tay.');
-      loadNotes();
-    } catch (error) { toast(error.message); }
-  });
-  $('#noteList').addEventListener('click', async event => {
-    const card = event.target.closest('[data-note-id]'); if (!card) return;
-    try {
-      if (event.target.closest('[data-toggle-note]')) {
-        const wasDone = card.classList.contains('done');
-        await api(`/api/student/notes/${card.dataset.noteId}`, jsonOptions('PATCH', { isDone: !wasDone }));
-        toast(wasDone ? 'Đã mở lại mục tiêu.' : 'Chúc mừng em đã Achieve! 🎉'); loadNotes();
-      }
-      if (event.target.closest('[data-delete-note]')) {
-        const ok = await showConfirm('Thẻ mục tiêu này sẽ bị xóa khỏi sổ tay của em.', { title: 'Xóa mục tiêu', okText: 'Xóa' });
-        if (!ok) return;
-        await api(`/api/student/notes/${card.dataset.noteId}`, { method: 'DELETE' });
-        toast('Đã xóa thẻ mục tiêu.');
-        loadNotes();
-      }
-    } catch (error) { toast(error.message); }
-  });
   syncPrivateForm();
   // Restore an existing session on page load.
   api('/api/auth/me')
